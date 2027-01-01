@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -106,6 +106,8 @@ button.li.red{color:var(--red)}
 .cs{display:inline-flex;flex-wrap:wrap;gap:0 30px}
 .c{color:var(--chord);font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:700;font-size:var(--cp,26px)}
 .s{color:var(--mut)}
+.s.rp{color:var(--chord);font-weight:800}
+.ln[data-s] .s.rp{color:#000}
 #pv{padding:12px 14px;font-size:19px;--cp:21px}
 body.pres .nav,body.pres .dock{display:none}
 .tk{text-align:center;padding:26px 16px 22px}
@@ -225,7 +227,7 @@ function renderLine(l,semi,flat){
  while(k>0&&isC(t[k-1]))k--;
  if(!t.slice(k).some(isChord))k=t.length;
  const lab=t.slice(0,k).join(' ');
- const cs=t.slice(k).map(x=>isChord(x)?'<span class="c">'+esc(tr(x,semi,flat))+'</span>':'<span class="s">'+esc(x)+'</span>').join('');
+ const cs=t.slice(k).map(x=>isChord(x)?'<span class="c">'+esc(tr(x,semi,flat))+'</span>':'<span class="s'+(/^\d+x$/i.test(x)?' rp':'')+'">'+esc(x)+'</span>').join('');
  return '<div class="ln"'+(curSec?' data-s style="--sc:'+curSec+';--sb:'+sbOf(curSec)+'"':'')+'>'+(lab&&!(only&&pres)?'<span class="lb">'+esc(lab)+'</span>':'')+(cs?'<span class="cs">'+cs+'</span>':'')+'</div>'}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
 let canStore=(()=>{try{const k='__t'+Date.now();localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}})();
@@ -349,12 +351,16 @@ function saveEdit(){let s=get(cur);const nk=$('k').value;if(!s){s={id:cur||'s'+D
 function dup(){const s=get(cur),n={...s,id:'s'+Date.now(),title:s.title+' (cópia)'};songs.push(n);save();go('edit',n.id);toast('Música duplicada')}
 function del(){songs=songs.filter(s=>s.id!==cur);LS.lists.forEach(l=>l.songs=l.songs.filter(i=>i!==cur));sets=actList().songs;save();saveSet();go('list');toast('Música excluída')}
 
-const vCfg=()=>{const m=ls('theme')||'auto';const b=(k,n)=>`<button class="${m===k?'on':''}" onclick="setTheme('${k}')">${n}</button>`;return `<div class="nav"><button class="back" onclick="go('list')">${IC.back}Músicas</button><span class="t">Ajustes</span><span style="width:44px"></span></div><div class="wrap view"><div class="gh">Aparência</div><div class="seg">${b('auto','Automático')}${b('light','Claro')}${b('dark','Escuro')}</div><div class="gh">Backup</div><div class="grp pad"><p class="su">Copie o backup para guardar suas músicas e o repertório. Para restaurar, cole o texto no campo e toque em Importar.</p><textarea class="in ta sm" id="bk" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Cole aqui um backup para importar"></textarea><label class="btn wide" style="margin-bottom:10px">Importar arquivo (adiciona às suas músicas)<input type="file" accept=".json,.txt,application/json,text/plain" hidden onchange="impFile(this)"></label><div class="btns"><button class="btn" onclick="exp()">Copiar backup</button><button class="btn" id="bi" onclick="impBtn(this)">Importar</button></div></div><div class="gh">No iPhone</div><div class="grp pad"><p class="su" style="margin:0">Para a apresentação ocupar a tela toda, abra o link no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”, e abra o app pelo ícone.</p></div></div>`};
+const vCfg=()=>{const m=ls('theme')||'auto';const b=(k,n)=>`<button class="${m===k?'on':''}" onclick="setTheme('${k}')">${n}</button>`;return `<div class="nav"><button class="back" onclick="go('list')">${IC.back}Músicas</button><span class="t">Ajustes</span><span style="width:44px"></span></div><div class="wrap view"><div class="gh">Aparência</div><div class="seg">${b('auto','Automático')}${b('light','Claro')}${b('dark','Escuro')}</div><div class="gh">Backup</div><div class="grp pad"><p class="su">Copie o backup para guardar suas músicas e o repertório. Para restaurar, cole o texto no campo e toque em Importar.</p><textarea class="in ta sm" id="bk" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Cole aqui um backup para importar"></textarea><label class="btn wide" style="margin-bottom:10px">Importar arquivo (adiciona às suas músicas)<input type="file" accept=".json,.txt,application/json,text/plain" hidden onchange="impFile(this)"></label><div class="btns"><button class="btn" onclick="exp()">Copiar backup</button><button class="btn" id="bi" onclick="impBtn(this)">Importar</button></div></div><div class="gh">Sem internet</div><div class="grp pad"><p class="su" id="off" style="margin:0">${offTxt()}</p></div><div class="gh">No iPhone</div><div class="grp pad"><p class="su" style="margin:0">Para a apresentação ocupar a tela toda, abra o link no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”, e abra o app pelo ícone.</p></div></div>`};
 function exp(){const t=JSON.stringify({songs,lists:LS}),b=$('bk');b.value=t;b.focus();b.select();
  const fb=()=>{let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?'Backup copiado':'Selecione o texto e copie')};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Backup copiado'),fb);else fb()}
 function impBtn(el){if(!$('bk').value.trim()){toast('Cole o backup no campo acima');return}armTap(el,'Toque de novo para substituir tudo',imp)}
-function impFile(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const a=JSON.parse(r.result);const sg=Array.isArray(a)?a:a.songs;if(!Array.isArray(sg))throw 0;const have=new Set(songs.map(x=>norm(x.title)));let n=0;sg.forEach((x,i)=>{if(have.has(norm(x.title||'')))return;songs.push({shift:0,capo:0,key:'C',text:'',title:'Sem título',...x,id:'i'+Date.now()+'_'+i});n++});save();toast(n+' músicas adicionadas')}catch(e){toast('Arquivo inválido')}el.value=''};r.readAsText(f)}
+function impFile(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const a=JSON.parse(r.result);const sg=Array.isArray(a)?a:a.songs;if(!Array.isArray(sg))throw 0;
+  const have=new Map(songs.map(x=>[norm(x.title),x.id])),used=new Set(songs.map(x=>x.id)),map=new Map();let n=0;
+  sg.forEach((x,i)=>{const h=have.get(norm(x.title||''));if(h){map.set(x.id,h);return}const id=x.id&&!used.has(x.id)?x.id:'i'+Date.now()+'_'+i;used.add(id);map.set(x.id,id);songs.push({shift:0,capo:0,key:'C',text:'',title:'Sem título',...x,id});pend.add(id);n++});
+  const fl=a.lists&&Array.isArray(a.lists.lists)?a.lists.lists:[];fl.forEach((l,i)=>{const ids=(l.songs||[]).map(x=>map.get(x)).filter(Boolean);let t=LS.lists.find(y=>norm(y.name)===norm(l.name||''));if(!t){t={id:'l'+Date.now()+'_'+i,name:l.name||'Repertório',songs:[]};LS.lists.push(t)}ids.forEach(x=>{if(!t.songs.includes(x))t.songs.push(x)})});
+  sets=actList().songs;save();if(fl.length)saveSet();toast(n+' músicas adicionadas')}catch(e){toast('Arquivo inválido')}el.value=''};r.readAsText(f)}
 function imp(){try{const a=JSON.parse($('bk').value.trim());const sg=Array.isArray(a)?a:a.songs;if(!Array.isArray(sg))throw 0;songs=sg.map((s,i)=>({shift:0,capo:0,key:'C',text:'',title:'Sem título',...s,id:s.id||'i'+Date.now()+i}));if(a.lists&&Array.isArray(a.lists.lists)&&a.lists.lists.length){LS=a.lists;if(!LS.lists.find(l=>l.id===LS.cur))LS.cur=LS.lists[0].id}else if(a.sets&&Array.isArray(a.sets))LS={lists:[{id:'l1',name:'Repertório',songs:a.sets}],cur:'l1'};sets=actList().songs;save();saveSet();toast(songs.length+' músicas importadas')}catch(e){toast('Backup inválido')}}
 
 const stp=(a,b,id)=>`<div class="stp w"><button aria-label="Diminuir" onclick="${a}">−</button><div class="v" id="${id}"></div><button aria-label="Aumentar" onclick="${b}">+</button></div>`;
@@ -521,9 +527,16 @@ async function initDb(){try{
   const rs=docs.filter(d=>!d.id.startsWith('_')).map(d=>d.data()).sort((a,b)=>a.id<b.id?-1:1),ls0=songs.slice().sort((a,b)=>a.id<b.id?-1:1);
   if(JSON.stringify(rs)!==JSON.stringify(ls0)&&docs.length)adopt(docs)},()=>{dbOn=false})
 }catch(e){}}
+/* uso sem internet: só no endereço próprio (GitHub Pages), não dentro do Claude */
+let offSt='no';
+function offTxt(){return offSt==='ok'?'<b>✓ Pronto para usar sem internet.</b> O app e as músicas estão guardados neste aparelho.':offSt==='wait'?'Guardando o app neste aparelho…':offSt==='err'?'Não consegui guardar o app. Abra de novo com internet.':'Este endereço só abre com internet. Para usar sem sinal, abra o app pelo endereço do GitHub Pages.'}
+function setOff(v){offSt=v;const e=$('off');if(e)e.innerHTML=offTxt()}
+async function initOff(){if(window.claude||window.top!==window||!('serviceWorker'in navigator)||!window.isSecureContext)return;setOff('wait');
+ try{const old=navigator.serviceWorker.controller;await navigator.serviceWorker.register('sw.js').catch(e=>{if(!old)throw e});await Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(n,20000))]);setOff(await caches.match('./')?'ok':'err')}catch(e){setOff('err')}}
 applyTheme();
 draw();
 initDb();
+initOff();
 </script>
 </body>
 </html>
